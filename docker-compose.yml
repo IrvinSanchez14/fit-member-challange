@@ -28,6 +28,7 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       NODE_ENV: ${NODE_ENV:-development}
       PORT: "3000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     volumes:
       - ./backend/src:/app/src
       - ./backend/migrations:/app/migrations

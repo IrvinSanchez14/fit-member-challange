@@ -85,6 +85,8 @@ fitness-member-mgmt/
 - Cancel memberships with effective date tracking
 - Check-in enforcement: only members with active memberships can check in
 - **Concurrency-safe:** Partial unique index + `SELECT ... FOR UPDATE` prevents double active memberships
+- **Security hardened:** Helmet headers, restricted CORS, rate limiting, UUID param validation
+- **Production-ready:** Graceful shutdown, deep health check (DB ping), request logging (morgan)
 
 ## Seed Data
 

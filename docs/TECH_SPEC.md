@@ -237,6 +237,48 @@ Even if a bug bypasses the application-level check, this index makes it physical
 
 ---
 
+## Security & Reliability
+
+### Security Headers
+All responses include security headers via `helmet` middleware:
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `X-XSS-Protection` and others
+
+### CORS
+Cross-origin requests are restricted to known origins configured via `CORS_ORIGINS` environment variable (defaults to `http://localhost:5173`). Only `GET`, `POST`, `PATCH`, and `DELETE` methods are allowed.
+
+### Rate Limiting
+Global rate limit of 100 requests per minute per IP address using `express-rate-limit`. Returns `429 Too Many Requests` when exceeded.
+
+### Input Validation
+- **Body validation:** Zod schemas on all `POST`/`PATCH` endpoints
+- **UUID param validation:** All route params (`:id`, `:mid`) are validated as UUIDs before hitting the database. Invalid UUIDs return `400 Bad Request` immediately.
+
+### Health Check
+`GET /health` performs a database connectivity check (`SELECT 1`):
+- `200 { "status": "ok", "db": "connected" }` — healthy
+- `503 { "status": "degraded", "db": "disconnected" }` — DB unreachable
+
+### Graceful Shutdown
+The server handles `SIGTERM` and `SIGINT` signals to:
+1. Stop accepting new connections
+2. Drain in-flight requests
+3. Close the database connection pool
+4. Exit cleanly (or force-exit after 10s timeout)
+
+This ensures zero dropped requests during container restarts or deployments.
+
+### Request Logging
+All HTTP requests are logged via `morgan`:
+- **Development:** `dev` format (colored, concise)
+- **Production:** `combined` format (Apache-style, machine-parseable)
+
+### Configuration
+All secrets and configuration are loaded from environment variables. The application **fails fast** on startup if `DATABASE_URL` is missing — no hardcoded fallback credentials.
+
+---
+
 ## "If More Time" Improvements
 
 1. **Membership expiration cron job** — Background job to automatically set `status = 'expired'` when `end_date < NOW()` for active memberships
@@ -244,4 +286,4 @@ Even if a bug bypasses the application-level check, this index makes it physical
 3. **Audit log** — Record all membership changes (assigned, cancelled, expired) with timestamps and actor info
 4. **Authentication & authorization** — JWT-based auth with role-based access (admin vs front-desk staff)
 5. **E2E tests with Playwright** — Automated browser tests covering the full member → assign → check-in workflow
-6. **Rate limiting** — Prevent duplicate check-ins within a configurable time window (e.g., 1 per hour)
+6. **Check-in rate limiting** — Prevent duplicate check-ins within a configurable time window (e.g., 1 per hour)

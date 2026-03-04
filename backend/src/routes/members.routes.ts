@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import * as membersController from "../controllers/members.controller.js";
 import { validate } from "../middleware/validate.js";
+import { validateUUID } from "../middleware/validateUUID.js";
 
 const router = Router();
 
@@ -14,6 +15,6 @@ const createMemberSchema = z.object({
 
 router.post("/", validate(createMemberSchema), membersController.create);
 router.get("/", membersController.list);
-router.get("/:id", membersController.getSummary);
+router.get("/:id", validateUUID("id"), membersController.getSummary);
 
 export default router;
